@@ -14,29 +14,25 @@ public class Main {
         sistema.atribuirCarga(1, 3);
         sistema.atribuirCarga(2, 2);
 
-        // BUG demonstrado: aceita qualquer String como status,
-        // sem validar se a transicao e logicamente permitida.
-        sistema.atualizarStatusCarga(1, "QUALQUER_ESTADO"); // nao deveria ser aceito
+        // BUG demonstrado: aceita qualquer String como status
+        sistema.atualizarStatusCarga(1, "QUALQUER_ESTADO");
         sistema.atualizarStatusCarga(1, "ENTREGUE");
 
         System.out.println("\nRota otima caminhao 1: " + sistema.calcularRotaOtima(1));
         System.out.println("Rota otima caminhao 2: " + sistema.calcularRotaOtima(2));
 
-        // BUG demonstrado: cancelarEntrega nao remove o cargaId da lista do caminhao.
-        // Apos o cancelamento, getCargaIds().size() ainda retorna 2 para caminhao 1,
-        // mas pesoAtualKg foi decrementado — inconsistencia de estado.
+        // Testando cancelamento com remocao de carga corrigida
         System.out.println("\nCargas antes do cancelamento: " + sistema.buscarCaminhao(1).getCargaIds().size());
         sistema.cancelarEntrega(1, 3);
-        System.out.println("Cargas apos cancelamento (deveria ser 1, mas e): "
+        System.out.println("Cargas apos cancelamento (agora e 1): "
                 + sistema.buscarCaminhao(1).getCargaIds().size());
 
         sistema.gerarEstatisticas();
         sistema.salvarEmArquivo("logistica_dados.txt");
 
-        // BUG demonstrado: construtor de Entrega tem 5 parametros primitivos/String.
-        // Sem um objeto de valor bem definido, e facil confundir a ordem dos IDs.
-        Entrega e = new Entrega(1, 1, 1, "2024-06-15", "Entregar das 8h-12h");
-        System.out.println("\nEntrega " + e.getId() + " | Caminhao " + e.getCaminhaoId()
-                + " | Carga " + e.getCargaId() + " | Data: " + e.getDataEntrega());
+        // Instanciando Entrega com o construtor refatorado
+        Entrega e = new Entrega(1, "ABC-1234", 1, "2024-06-15");
+        System.out.println("\nEntrega " + e.getId() + " | Caminhao " + e.getCaminhaoPlaca()
+                + " | Carga " + e.getCargaId() + " | Data: " + e.getDataInicio());
     }
 }

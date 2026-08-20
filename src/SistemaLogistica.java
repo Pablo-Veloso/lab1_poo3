@@ -51,25 +51,19 @@ public class SistemaLogistica {
             System.out.println("Caminhao ou carga nao encontrado.");
             return;
         }
-        if (caminhao.getPesoAtualKg() + carga.getPesoKg() > caminhao.getCapacidadeKg()) {
+
+        // CORREÇÃO: Delegação para a classe Caminhao checar se suporta o peso
+        if (!caminhao.suportaCarga(carga.getPesoKg())) {
             System.out.println("Capacidade excedida para caminhao " + caminhao.getPlaca());
             return;
         }
-        // BUG: armazena apenas o ID inteiro da carga
-        caminhao.getCargaIds().add(cargaId);
-        caminhao.setPesoAtualKg(caminhao.getPesoAtualKg() + carga.getPesoKg());
+
+        // Delegando a adicao da carga para a propria classe Caminhao
+        caminhao.adicionarCarga(cargaId, carga.getPesoKg());
         carga.setStatus("EM_TRANSITO");
         System.out.println("Carga " + cargaId + " atribuida ao caminhao " + caminhao.getPlaca());
     }
 
-    /**
-     * Calcula rota otima baseada em peso e destino.
-     * BUG (Feature Envy): este metodo acessa diretamente os campos internos
-     * de Caminhao e Carga para montar a logica de roteirizacao,
-     * em vez de delegar o comportamento para os proprios objetos.
-     * Todo o conhecimento sobre "quanto cabe" e "qual destino" fica aqui,
-     * tornando esta classe dependente dos detalhes de outras.
-     */
     public String calcularRotaOtima(int caminhaoId) {
         Caminhao caminhao = buscarCaminhao(caminhaoId);
         if (caminhao == null) return "Caminhao nao encontrado";
@@ -89,34 +83,32 @@ public class SistemaLogistica {
 
         if (destinos.isEmpty()) return "Sem cargas — sem rota";
 
-        // Logica simplificada: ordena destinos por nome (nao por distancia real)
         String rota = String.join(" -> ", destinos);
         return caminhao.getPlaca() + " | Peso: " + pesoTotal + " kg | Rota: " + rota;
     }
 
     /**
      * Cancela uma entrega e libera o peso no caminhao.
-     * BUG: nao remove a cargaId da lista do caminhao.
-     *      O peso eh decrementado mas o ID permanece na lista,
-     *      causando inconsistencia entre getCargaIds().size() e pesoAtualKg.
+     * CORRIGIDO: Agora remove a cargaId da lista do caminhao.
      */
     public void cancelarEntrega(int caminhaoId, int cargaId) {
         Caminhao caminhao = buscarCaminhao(caminhaoId);
         Carga carga = buscarCarga(cargaId);
+        
         if (caminhao == null || carga == null) {
-            System.out.println("Caminhao ou carga nao encontrado.");
+            System.out.println("Caminhao ou carga nao encontrado para cancelamento.");
             return;
         }
-        // BUG: nao chama caminhao.getCargaIds().remove(...)
+
+        // CORREÇÃO: Remove o ID da carga da lista do caminhão para manter consistência
+        caminhao.getCargaIds().remove(Integer.valueOf(cargaId));
+        
+        // Atualiza o peso e o status da carga
         caminhao.setPesoAtualKg(caminhao.getPesoAtualKg() - carga.getPesoKg());
         carga.setStatus("CANCELADA");
-        System.out.println("Entrega cancelada: carga " + cargaId);
+        System.out.println("Entrega cancelada: carga " + cargaId + " removida do caminhao " + caminhao.getPlaca());
     }
 
-    /**
-     * Atualiza o status de uma carga.
-     * BUG: aceita qualquer String — sem validacao de transicoes.
-     */
     public void atualizarStatusCarga(int cargaId, String novoStatus) {
         Carga carga = buscarCarga(cargaId);
         if (carga == null) {

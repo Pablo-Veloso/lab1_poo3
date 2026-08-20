@@ -1,22 +1,24 @@
 public class Entrega {
 
     private int id;
-    private int caminhaoId;
+    private String caminhaoPlaca;
     private int cargaId;
-    private String dataEntrega;
-    private String observacoes;
+    private String dataInicio;
+    private String status;
 
-    public Entrega(int id, int caminhaoId, int cargaId, String dataEntrega, String observacoes) {
+    // Construtor simplificado (Long Parameter List corrigido)
+    public Entrega(int id, String caminhaoPlaca, int cargaId, String dataInicio) {
         this.id = id;
-        this.caminhaoId = caminhaoId;
+        this.caminhaoPlaca = caminhaoPlaca;
         this.cargaId = cargaId;
-        this.dataEntrega = dataEntrega;
-        this.observacoes = observacoes;
+        this.dataInicio = dataInicio;
+        this.status = "PENDENTE"; // Inicialização padrão
     }
 
     public int getId() { return id; }
-    public int getCaminhaoId() { return caminhaoId; }
+    public String getCaminhaoPlaca() { return caminhaoPlaca; }
     public int getCargaId() { return cargaId; }
-    public String getDataEntrega() { return dataEntrega; }
-    public String getObservacoes() { return observacoes; }
+    public String getDataInicio() { return dataInicio; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

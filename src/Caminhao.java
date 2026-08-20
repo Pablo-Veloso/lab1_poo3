@@ -26,4 +26,13 @@ public class Caminhao {
 
     public List<Integer> getCargaIds() { return cargaIds; }
     public void setCargaIds(List<Integer> cargaIds) { this.cargaIds = cargaIds; }
+    
+    public boolean suportaCarga(double pesoKg) {
+        return (this.pesoAtualKg + pesoKg) <= this.capacidadeKg;
+    }
+
+    public void adicionarCarga(int cargaId, double pesoKg) {
+        this.cargaIds.add(cargaId);
+        this.pesoAtualKg += pesoKg;
+    }
 }
